@@ -1,0 +1,22 @@
+// Enviar archivos desde windows
+sudo systemctl enable --now ssh
+sudo ufw allow 22/tcp
+sudo ufw reload
+
+sudo ss -tlnp | grep ssh
+ip a // Buscar direccion inet
+[En windows:] scp [file] tigres-6652@[direccion]:/home/tigres-6652/Documentos/Progra/
+
+//USB Setup
+sudo apt update && sudo apt install usbutils -y
+
+//Candump setup
+sudo apt update && sudo apt install can-utils -y
+
+lsusb
+ip link show
+
+sudo ip link set can0 type can bitrate 1000000
+sudo ip link set can0 up
+
+sudo CTR_TARGET=Hardware first/bin/python3 kraken_test2.py
