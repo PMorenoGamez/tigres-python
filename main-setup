@@ -1,0 +1,21 @@
+#!/bin/bash
+
+# IMPORTANTE: SOLO ES NECESARIO EJECUTAR ESTE ARCHIVO UNA VEZ
+# Pero no hace daño si lo ejecutas de nuevo, solo no va a pasar nada :)
+
+# Configuracion de servidor SSH en computadora con Linux para enviar/recibir archivos desde windows y activar consolas remotas
+# Necesario para enviar y ejecutar programas desde otra computadora con Windows
+
+# Instalar servidor SSH
+sudo apt update
+sudo apt install ssh -y
+
+# Activar servidor SSH
+sudo systemctl enable --now ssh
+
+# Configurar firewall para aceptar SSH en el puerto 22
+sudo ufw allow 22/tcp
+sudo ufw reload
+
+# Instalar paquete para controlar redes CAN
+sudo apt install can-utils -y
