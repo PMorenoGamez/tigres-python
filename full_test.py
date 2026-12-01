@@ -2,65 +2,59 @@ import os
 from time import sleep
 from phoenix6 import hardware, CANBus, controls, unmanaged, configs
 
-#os.environ["CTR_TARGET"] = "Hardware"
-#sleep(0.5)
-print("CTR is", os.environ["CTR_TARGET"])
+# Permitir que el sistema NO-FRC mueva componentes
+os.environ["CTR_TARGET"] = "Hardware"
 
-#print("Initializing can...")
-#can_bus = CANBus("can0")
-#print(f"Done initializing {can_bus.name}")
-#status = can_bus.get_status().status
-#sleep(10)
-#status = can_bus.get_status().status
-#print("CAN Status:", status.name,"-", status.description, "-", status.value,"\n")
-
-#input("Press enter to create motor...")
-# Find motor ID
+# Crear motores
 id_shooter = 16
 id_capucha = 6
-# kraken = hardware.TalonFX(id, can_bus)
-kraken = hardware.TalonFX(id_shooter, "can0")
+
+shooter = hardware.TalonFX(id_shooter, "can0")
 capucha = hardware.TalonFX(id_capucha, "can0")
-# http://localhost:1250/?action=blink&model=Talon%20FX%20vers.%20C&id=16&canbus=can0
-#input("Enter when motor setup is done\n")
 
+# Aplicar configuración en blanco para pruebas, verificar si es necesario o se puede re-usar una existente
 config = configs.TalonFXConfiguration()
-status = kraken.configurator.apply(config)
+shooter.configurator.apply(config)
 capucha.configurator.apply(config)
-print("config status: ", status.name," - ", status.value,"\n")
 
-print("Moving motor")
-start_pos = kraken.get_position().value
-target_pos = start_pos - 10
+# Definir posiciones objetivo de los motores, en revoluciones
+shooter_start = shooter.get_position().value
+shooter_target = shooter_start - 10
+
 capucha_start = capucha.get_position().value
 capucha_target = capucha_start + 0.6
-unmanaged.feed_enable(0.1)
-kraken.set_control(controls.NeutralOut())
-capucha.set_control(controls.NeutralOut())
-#input("Enter to move...")
+
+# Levantar capucha
 while (current_pos := capucha.get_position().value) < capucha_target:
-    unmanaged.feed_enable(0.1) # Give permission to enable motors
+    unmanaged.feed_enable(0.1) # Habilita el motor por 0.1 segundos
     capucha.set_control(controls.DutyCycleOut(0.035))
     sleep(0.05)
+# Frena el motor
 unmanaged.feed_enable(0.1)
 capucha.set_control(controls.NeutralOut())
 sleep(0.5)
 
-while (current_pos := kraken.get_position().value) > target_pos:
-    unmanaged.feed_enable(0.1) # Give permission to enable motors
-    status = kraken.set_control(controls.DutyCycleOut(-0.1))
-    print("position error:", target_pos - current_pos)
+# Acelerar el shooter
+while (current_pos := shooter.get_position().value) > shooter_target:
+    unmanaged.feed_enable(0.1) # Habilita el motor por 0.1 segundos
+    status = shooter.set_control(controls.DutyCycleOut(-0.1))
+    print("position error:", shooter_target - current_pos)
     print("Status", status.name,"-", status.value)
-    print("Enabled:", kraken.get_device_enable().value,"\n")
+    print("Enabled:", shooter.get_device_enable().value,"\n")
     sleep(0.05)
-kraken.set_control(controls.DutyCycleOut(0))
+
+# Frena el motor
+shooter.set_control(controls.DutyCycleOut(0))
 sleep(0.5)
 
+# Bajar capucha
 while (current_pos := capucha.get_position().value) > capucha_start:
-    unmanaged.feed_enable(0.1) # Give permission to enable motors
+    unmanaged.feed_enable(0.1) # Habilita el motor por 0.1 segundos
     capucha.set_control(controls.DutyCycleOut(-0.035))
     sleep(0.05)
+
+# Frena el motor
 unmanaged.feed_enable(0.1)
 capucha.set_control(controls.NeutralOut())
 
-print("Done!!!!")
+print("Listo!")
